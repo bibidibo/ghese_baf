@@ -7,15 +7,15 @@ import { Button } from '@/components/ui/button';
 import { generateStory } from '@/app/actions';
 import { useToast } from '@/hooks/use-toast';
 import { StoryDisplay } from './StoryDisplay';
-import { ArrowRight, Loader2, Wand2 } from 'lucide-react';
+import { ArrowLeft, Loader2, Wand2 } from 'lucide-react';
 import { Progress } from '@/components/ui/progress';
 
 const questions = [
-  { prompt: "What?", placeholder: "e.g., A fluffy cat" },
-  { prompt: "Where?", placeholder: "e.g., On the moon" },
-  { prompt: "With whom?", placeholder: "e.g., With a group of singing aliens" },
-  { prompt: "How?", placeholder: "e.g., Gracefully" },
-  { prompt: "What happened?", placeholder: "e.g., They hosted a disco party" },
+  { prompt: "چه کسی؟", placeholder: "مثلا: یک گربه پشمالو" },
+  { prompt: "کجا؟", placeholder: "مثلا: روی ماه" },
+  { prompt: "با چه کسی؟", placeholder: "مثلا: با گروهی از بیگانگان آوازخوان" },
+  { prompt: "چگونه؟", placeholder: "مثلا: با وقار" },
+  { prompt: "چه اتفاقی افتاد؟", placeholder: "مثلا: آنها یک مهمانی دیسکو برگزار کردند" },
 ];
 
 export function OfflineGame() {
@@ -29,8 +29,8 @@ export function OfflineGame() {
   const handleNext = () => {
     if (!currentAnswer.trim()) {
       toast({
-        title: 'Oops!',
-        description: 'Please provide an answer before moving on.',
+        title: 'اوه!',
+        description: 'لطفا قبل از ادامه یک پاسخ ارائه دهید.',
         variant: 'destructive',
       });
       return;
@@ -45,8 +45,8 @@ export function OfflineGame() {
   const handleGenerate = async () => {
      if (!currentAnswer.trim()) {
       toast({
-        title: 'Oops!',
-        description: 'Please provide an answer for the last question.',
+        title: 'اوه!',
+        description: 'لطفا برای آخرین سوال پاسخی ارائه دهید.',
         variant: 'destructive',
       });
       return;
@@ -62,8 +62,8 @@ export function OfflineGame() {
       setStory(result.sentence);
     } else {
       toast({
-        title: 'Error',
-        description: result.error || 'Something went wrong.',
+        title: 'خطا',
+        description: result.error || 'مشکلی پیش آمد.',
         variant: 'destructive',
       });
     }
@@ -81,7 +81,7 @@ export function OfflineGame() {
     return (
       <Card className="w-full max-w-2xl text-center p-8 bg-card/80 backdrop-blur-sm">
         <Loader2 className="h-16 w-16 animate-spin mx-auto text-primary" />
-        <p className="mt-4 text-lg text-muted-foreground">Weaving your story...</p>
+        <p className="mt-4 text-lg text-muted-foreground">در حال بافتن داستان شما...</p>
       </Card>
     );
   }
@@ -95,8 +95,8 @@ export function OfflineGame() {
   return (
     <Card className="w-full max-w-2xl shadow-xl animate-in fade-in duration-500">
       <CardHeader>
-        <CardTitle className="text-3xl font-headline text-primary">Question {step + 1} of {questions.length}</CardTitle>
-        <CardDescription>Pass the device to the next person!</CardDescription>
+        <CardTitle className="text-3xl font-headline text-primary">سوال {step + 1} از {questions.length}</CardTitle>
+        <CardDescription>دستگاه را به نفر بعدی بدهید!</CardDescription>
         <Progress value={progressPercentage} className="w-full mt-2" />
       </CardHeader>
       <CardContent>
@@ -115,12 +115,12 @@ export function OfflineGame() {
       <CardFooter>
         {step < questions.length - 1 ? (
           <Button onClick={handleNext} className="w-full" size="lg">
-            Next Question <ArrowRight className="ml-2 h-5 w-5" />
+            سوال بعدی <ArrowLeft className="mr-2 h-5 w-5" />
           </Button>
         ) : (
           <Button onClick={handleGenerate} className="w-full bg-accent hover:bg-accent/90 text-accent-foreground" size="lg">
             <Wand2 className="mr-2 h-5 w-5" />
-            Generate Story
+            ساخت داستان
           </Button>
         )}
       </CardFooter>

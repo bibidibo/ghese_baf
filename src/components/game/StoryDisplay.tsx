@@ -15,7 +15,7 @@ export function StoryDisplay({ story, onReset }: StoryDisplayProps) {
       <CardHeader>
         <CardTitle className="flex items-center gap-3 text-2xl font-headline">
           <PartyPopper className="w-8 h-8 text-primary" />
-          Your Hilarious Story!
+          داستان خنده‌دار شما!
         </CardTitle>
       </CardHeader>
       <CardContent>
@@ -23,8 +23,8 @@ export function StoryDisplay({ story, onReset }: StoryDisplayProps) {
           {story}
         </blockquote>
         <Button onClick={onReset} className="w-full mt-6" size="lg">
-          <RotateCcw className="mr-2 h-5 w-5" />
-          Play Again
+          <RotateCcw className="ml-2 h-5 w-5" />
+          بازی دوباره
         </Button>
       </CardContent>
     </Card>

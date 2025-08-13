@@ -14,19 +14,19 @@ import { StoryDisplay } from './StoryDisplay';
 import { Loader2, Wand2 } from 'lucide-react';
 
 const questions = [
-  { name: 'answer1', prompt: 'What?', placeholder: 'e.g., A stylish flamingo' },
-  { name: 'answer2', prompt: 'Where?', placeholder: 'e.g., In a library' },
-  { name: 'answer3', prompt: 'With whom?', placeholder: 'e.g., With a detective solving a case' },
-  { name: 'answer4', prompt: 'How?', placeholder: 'e.g., Suspiciously' },
-  { name: 'answer5', prompt: 'What happened?', placeholder: 'e.g., They found the missing book' },
+  { name: 'answer1', prompt: 'چه کسی؟', placeholder: 'مثلا: یک فلامینگوی شیک' },
+  { name: 'answer2', prompt: 'کجا؟', placeholder: 'مثلا: در یک کتابخانه' },
+  { name: 'answer3', prompt: 'با چه کسی؟', placeholder: 'مثلا: با یک کارآگاه در حال حل یک پرونده' },
+  { name: 'answer4', prompt: 'چگونه؟', placeholder: 'مثلا: با سوء ظن' },
+  { name: 'answer5', prompt: 'چه اتفاقی افتاد؟', placeholder: 'مثلا: آنها کتاب گمشده را پیدا کردند' },
 ];
 
 const formSchema = z.object({
-  answer1: z.string().min(1, 'This field is required.'),
-  answer2: z.string().min(1, 'This field is required.'),
-  answer3: z.string().min(1, 'This field is required.'),
-  answer4: z.string().min(1, 'This field is required.'),
-  answer5: z.string().min(1, 'This field is required.'),
+  answer1: z.string().min(1, 'این فیلد الزامی است.'),
+  answer2: z.string().min(1, 'این فیلد الزامی است.'),
+  answer3: z.string().min(1, 'این فیلد الزامی است.'),
+  answer4: z.string().min(1, 'این فیلد الزامی است.'),
+  answer5: z.string().min(1, 'این فیلد الزامی است.'),
 });
 
 type FormData = z.infer<typeof formSchema>;
@@ -57,8 +57,8 @@ export function OnlineGame() {
       setStory(result.sentence);
     } else {
       toast({
-        title: 'Error',
-        description: result.error || 'Something went wrong.',
+        title: 'خطا',
+        description: result.error || 'مشکلی پیش آمد.',
         variant: 'destructive',
       });
     }
@@ -74,7 +74,7 @@ export function OnlineGame() {
     return (
       <Card className="w-full max-w-2xl text-center p-8 bg-card/80 backdrop-blur-sm">
         <Loader2 className="h-16 w-16 animate-spin mx-auto text-primary" />
-        <p className="mt-4 text-lg text-muted-foreground">Weaving your masterpiece...</p>
+        <p className="mt-4 text-lg text-muted-foreground">در حال بافتن شاهکار شما...</p>
       </Card>
     );
   }
@@ -86,8 +86,8 @@ export function OnlineGame() {
   return (
     <Card className="w-full max-w-4xl shadow-xl animate-in fade-in duration-500">
       <CardHeader>
-        <CardTitle className="text-3xl font-headline text-primary">Let's Weave a Story</CardTitle>
-        <CardDescription>Fill in all the parts to create your story. This would be more fun with friends!</CardDescription>
+        <CardTitle className="text-3xl font-headline text-primary">بیایید یک داستان ببافیم</CardTitle>
+        <CardDescription>تمام قسمت‌ها را پر کنید تا داستان خود را بسازید. این کار با دوستان سرگرم‌کننده‌تر است!</CardDescription>
       </CardHeader>
       <CardContent>
         <Form {...form}>
@@ -136,8 +136,8 @@ export function OnlineGame() {
               </div>
             </div>
             <Button type="submit" size="lg" className="w-full bg-accent hover:bg-accent/90 text-accent-foreground" disabled={isLoading}>
-              <Wand2 className="mr-2 h-5 w-5" />
-              Generate Story
+              <Wand2 className="ml-2 h-5 w-5" />
+              ساخت داستان
             </Button>
           </form>
         </Form>
