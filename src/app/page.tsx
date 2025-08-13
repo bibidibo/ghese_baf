@@ -6,13 +6,7 @@ import { Button } from '@/components/ui/button';
 export default function Home() {
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-gradient-to-br from-background to-purple-100 p-4">
-      <div className="absolute top-4 left-4">
-        <Button asChild variant="ghost">
-          <Link href="/login">
-            ورود مدیر <LogIn className="mr-2 h-4 w-4" />
-          </Link>
-        </Button>
-      </div>
+      
       <header className="text-center mb-12">
         <h1 className="font-headline text-5xl md:text-7xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-primary via-blue-400 to-primary drop-shadow-lg">
           قصه باف
