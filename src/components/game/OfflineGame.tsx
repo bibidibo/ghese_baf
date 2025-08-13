@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { generateStory } from '@/app/actions';
 import { useToast } from '@/hooks/use-toast';
 import { StoryDisplay } from './StoryDisplay';
-import { ArrowLeft, Loader2, Wand2 } from 'lucide-react';
+import { ArrowLeft, Loader2, Hand, Wand2 } from 'lucide-react';
 import { Progress } from '@/components/ui/progress';
 
 const questions = [
@@ -24,6 +24,7 @@ export function OfflineGame() {
   const [currentAnswer, setCurrentAnswer] = useState('');
   const [story, setStory] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [isHandoff, setIsHandoff] = useState(false);
   const { toast } = useToast();
 
   const handleNext = () => {
@@ -39,6 +40,11 @@ export function OfflineGame() {
     newAnswers[step] = currentAnswer;
     setAnswers(newAnswers);
     setCurrentAnswer('');
+    setIsHandoff(true);
+  };
+
+  const handleStartNextTurn = () => {
+    setIsHandoff(false);
     setStep(step + 1);
   };
 
@@ -75,6 +81,7 @@ export function OfflineGame() {
     setCurrentAnswer('');
     setStory(null);
     setIsLoading(false);
+    setIsHandoff(false);
   };
 
   if (isLoading) {
@@ -90,13 +97,33 @@ export function OfflineGame() {
     return <StoryDisplay story={story} onReset={handleReset} />;
   }
 
+  if (isHandoff) {
+    return (
+        <Card className="w-full max-w-2xl shadow-xl animate-in fade-in duration-500 text-center">
+            <CardHeader>
+                <CardTitle className="text-3xl font-headline text-primary">نفر بعدی!</CardTitle>
+            </CardHeader>
+            <CardContent className="flex flex-col items-center gap-4">
+                <Hand className="w-24 h-24 text-accent" />
+                <p className="text-lg text-muted-foreground">دستگاه را به بازیکن بعدی بدهید.</p>
+                <p className="font-bold">تقلب نکنید و جواب قبلی را نبینید!</p>
+            </CardContent>
+            <CardFooter>
+                <Button onClick={handleStartNextTurn} className="w-full" size="lg">
+                    من آماده‌ام!
+                </Button>
+            </CardFooter>
+        </Card>
+    )
+  }
+
   const progressPercentage = ((step) / questions.length) * 100;
 
   return (
     <Card className="w-full max-w-2xl shadow-xl animate-in fade-in duration-500">
       <CardHeader>
         <CardTitle className="text-3xl font-headline text-primary">سوال {step + 1} از {questions.length}</CardTitle>
-        <CardDescription>دستگاه را به نفر بعدی بدهید!</CardDescription>
+        <CardDescription>پاسخ خود را بنویسید و دستگاه را به نفر بعدی بدهید!</CardDescription>
         <Progress value={progressPercentage} className="w-full mt-2" />
       </CardHeader>
       <CardContent>
