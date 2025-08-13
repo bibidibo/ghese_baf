@@ -1,56 +1,65 @@
 'use client';
 
-import { useState } from 'react';
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import * as z from 'zod';
-import { Button } from '@/components/ui/button';
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { useState, useEffect, useMemo } from 'react';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
 import { generateStory } from '@/app/actions';
 import { useToast } from '@/hooks/use-toast';
 import { StoryDisplay } from './StoryDisplay';
-import { Loader2, Wand2 } from 'lucide-react';
+import { Loader2, Wand2, Users } from 'lucide-react';
 
-const questions = [
-  { name: 'answer1', prompt: 'چه کسی؟', placeholder: 'مثلا: یک فلامینگوی شیک' },
-  { name: 'answer2', prompt: 'کجا؟', placeholder: 'مثلا: در یک کتابخانه' },
-  { name: 'answer3', prompt: 'با چه کسی؟', placeholder: 'مثلا: با یک کارآگاه در حال حل یک پرونده' },
-  { name: 'answer4', prompt: 'چگونه؟', placeholder: 'مثلا: با سوء ظن' },
-  { name: 'answer5', prompt: 'چه اتفاقی افتاد؟', placeholder: 'مثلا: آنها کتاب گمشده را پیدا کردند' },
+const allQuestions = [
+  { prompt: 'چه کسی؟', placeholder: 'مثلا: یک فلامینگوی شیک' },
+  { prompt: 'کجا؟', placeholder: 'مثلا: در یک کتابخانه' },
+  { prompt: 'با چه کسی؟', placeholder: 'مثلا: با یک کارآگاه در حال حل یک پرونده' },
+  { prompt: 'چگونه؟', placeholder: 'مثلا: با سوء ظن' },
+  { prompt: 'چه اتفاقی افتاد؟', placeholder: 'مثلا: آنها کتاب گمشده را پیدا کردند' },
 ];
 
-const formSchema = z.object({
-  answer1: z.string().min(1, 'این فیلد الزامی است.'),
-  answer2: z.string().min(1, 'این فیلد الزامی است.'),
-  answer3: z.string().min(1, 'این فیلد الزامی است.'),
-  answer4: z.string().min(1, 'این فیلد الزامی است.'),
-  answer5: z.string().min(1, 'این فیلد الزامی است.'),
-});
-
-type FormData = z.infer<typeof formSchema>;
+const fakeAnswers = [
+  'یک فضانورد گیج',
+  'در یک مهمانی چای زیر آب',
+  'با یک ربات شاعر',
+  'به طرز مشکوکی',
+  'آنها یک مسابقه رقص برگزار کردند',
+];
 
 export function OnlineGame() {
   const [story, setStory] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [userAnswer, setUserAnswer] = useState('');
+  const [isWaiting, setIsWaiting] = useState(false);
   const { toast } = useToast();
 
-  const form = useForm<FormData>({
-    resolver: zodResolver(formSchema),
-    defaultValues: {
-      answer1: '',
-      answer2: '',
-      answer3: '',
-      answer4: '',
-      answer5: '',
-    },
-  });
+  const userQuestionIndex = useMemo(() => {
+    return Math.floor(Math.random() * allQuestions.length);
+  }, []);
 
-  async function onSubmit(values: FormData) {
+  const userQuestion = allQuestions[userQuestionIndex];
+
+  async function handleSubmit() {
+    if (!userAnswer.trim()) {
+      toast({
+        title: 'اوه!',
+        description: 'لطفا قبل از ادامه یک پاسخ ارائه دهید.',
+        variant: 'destructive',
+      });
+      return;
+    }
+    
+    setIsWaiting(true);
+
+    // Simulate other players answering
+    await new Promise(resolve => setTimeout(resolve, 2500));
+    
     setIsLoading(true);
-    const answers = Object.values(values);
-    const result = await generateStory(answers);
+    setIsWaiting(false);
+
+    const finalAnswers = [...fakeAnswers];
+    finalAnswers[userQuestionIndex] = userAnswer;
+
+    const result = await generateStory(finalAnswers);
     setIsLoading(false);
 
     if (result.success && result.sentence) {
@@ -67,7 +76,9 @@ export function OnlineGame() {
   const handleReset = () => {
     setStory(null);
     setIsLoading(false);
-    form.reset();
+    setIsWaiting(false);
+    setUserAnswer('');
+    // The userQuestionIndex will be re-rolled on next game automatically
   };
 
   if (isLoading) {
@@ -83,65 +94,43 @@ export function OnlineGame() {
     return <StoryDisplay story={story} onReset={handleReset} />;
   }
 
+  if (isWaiting) {
+    return (
+      <Card className="w-full max-w-2xl text-center p-8 bg-card/80 backdrop-blur-sm">
+        <Users className="h-16 w-16 animate-pulse mx-auto text-primary" />
+        <p className="mt-4 text-lg text-muted-foreground">عالی! منتظر پاسخ بقیه بازیکنان هستیم...</p>
+        <div className="w-full bg-muted rounded-full h-2.5 mt-4">
+          <div className="bg-primary h-2.5 rounded-full w-1/2 animate-pulse"></div>
+        </div>
+      </Card>
+    )
+  }
+
   return (
-    <Card className="w-full max-w-4xl shadow-xl animate-in fade-in duration-500">
+    <Card className="w-full max-w-2xl shadow-xl animate-in fade-in duration-500">
       <CardHeader>
-        <CardTitle className="text-3xl font-headline text-primary">بیایید یک داستان ببافیم</CardTitle>
-        <CardDescription>تمام قسمت‌ها را پر کنید تا داستان خود را بسازید. این کار با دوستان سرگرم‌کننده‌تر است!</CardDescription>
+        <CardTitle className="text-3xl font-headline text-primary">نوبت شماست!</CardTitle>
+        <CardDescription>به سوال زیر پاسخ دهید. بقیه سوالات توسط بازیکنان دیگر پاسخ داده می‌شود.</CardDescription>
       </CardHeader>
       <CardContent>
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-              {questions.slice(0, 4).map(q => (
-                <FormField
-                  key={q.name}
-                  control={form.control}
-                  name={q.name as keyof FormData}
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel className="text-lg font-semibold">{q.prompt}</FormLabel>
-                      <FormControl>
-                        <Textarea
-                          placeholder={q.placeholder}
-                          className="min-h-[100px] resize-none focus-visible:ring-accent"
-                          {...field}
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              ))}
-            </div>
-            <div className="flex justify-center pt-0">
-              <div className="w-full sm:w-1/2">
-                <FormField
-                  control={form.control}
-                  name={questions[4].name as keyof FormData}
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel className="text-lg font-semibold">{questions[4].prompt}</FormLabel>
-                      <FormControl>
-                        <Textarea
-                          placeholder={questions[4].placeholder}
-                          className="min-h-[100px] resize-none focus-visible:ring-accent"
-                          {...field}
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </div>
-            </div>
-            <Button type="submit" size="lg" className="w-full bg-accent hover:bg-accent/90 text-accent-foreground" disabled={isLoading}>
-              <Wand2 className="ml-2 h-5 w-5" />
-              ساخت داستان
-            </Button>
-          </form>
-        </Form>
+        <label htmlFor="answer" className="text-2xl font-semibold mb-4 block">
+          {userQuestion.prompt}
+        </label>
+        <Textarea
+          id="answer"
+          value={userAnswer}
+          onChange={(e) => setUserAnswer(e.target.value)}
+          placeholder={userQuestion.placeholder}
+          className="min-h-[120px] text-lg focus-visible:ring-accent"
+          autoFocus
+        />
       </CardContent>
+      <CardFooter>
+        <Button onClick={handleSubmit} className="w-full bg-accent hover:bg-accent/90 text-accent-foreground" size="lg">
+            <Wand2 className="ml-2 h-5 w-5" />
+            ارسال پاسخ و ساخت داستان
+        </Button>
+      </CardFooter>
     </Card>
   );
 }
